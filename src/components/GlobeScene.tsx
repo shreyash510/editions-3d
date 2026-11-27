@@ -4,20 +4,18 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import PaintingStage from "@/components/PaintingStage";
 
-const GlobeCanvas = dynamic(() => import("./GlobeCanvas"), { ssr: false });
-
-/** Optional real map: an equirectangular (2:1) world map image. null = generated parchment map. */
-const GLOBE_MAP: string | null = null; // e.g. "/figures/globe-map.png"
+const KettlebellCanvas = dynamic(() => import("./KettlebellCanvas"), { ssr: false });
 
 /* Placement over public/figures/scene-7.png, as % of the painting. */
 const IMG = { w: 1672, h: 941 };
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-const GLOBE_BOX = { left: 600, top: 295, size: 480 }; // centred above the empty table
-const SHADOW = { cx: 840, cy: 735, w: 300, h: 40 }; // on the tablecloth
+const BELL_BOX = { left: 596, top: 250, size: 480 }; // centred on the table, in front of the middle sitter
+const SHADOW = { cx: 836, cy: 690, w: 300, h: 40 }; // on the tablecloth
 
+/** "The Round Table": five gym owners with a live 3D Strakly kettlebell on the table. */
 export default function GlobeScene() {
   const wrap = useRef<HTMLDivElement>(null);
-  const progress = useRef(0); // 0..1 as the painting scrolls past — read inside the 3D loop
+  const progress = useRef(0); // 0..1 as the painting scrolls past, read inside the 3D loop
 
   useEffect(() => {
     const update = () => {
@@ -33,7 +31,7 @@ export default function GlobeScene() {
 
   return (
     <div ref={wrap} className="relative">
-      <PaintingStage src="/figures/scene-7.png" width={IMG.w} height={IMG.h} alt="Five Renaissance sitters around a table" />
+      <PaintingStage src="/figures/scene-7.png" width={IMG.w} height={IMG.h} alt="Five gym owners from around the world seated at a marble table" />
 
       {/* soft contact shadow on the tablecloth */}
       <div
@@ -49,13 +47,13 @@ export default function GlobeScene() {
       <div
         className="depth-2 pointer-events-none absolute"
         style={{
-          left: pct(GLOBE_BOX.left, IMG.w),
-          top: pct(GLOBE_BOX.top, IMG.h),
-          width: pct(GLOBE_BOX.size, IMG.w),
+          left: pct(BELL_BOX.left, IMG.w),
+          top: pct(BELL_BOX.top, IMG.h),
+          width: pct(BELL_BOX.size, IMG.w),
           aspectRatio: "1",
         }}
       >
-        <GlobeCanvas mapSrc={GLOBE_MAP} progress={progress} />
+        <KettlebellCanvas progress={progress} />
       </div>
     </div>
   );

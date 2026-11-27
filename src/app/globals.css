@@ -5,7 +5,10 @@
   --font-serif: var(--font-instrument-serif);
   --color-ink: #1b1424;
   --color-cream: #fbf3e8;
-  --color-hot: #ff2d95;
+  /* Strakly brand: lime accent (the "a" in the wordmark) and near-black ink */
+  --color-hot: #b4ff00;
+  --color-lime: #b4ff00;
+  --color-brand-ink: #0a0a0a;
 }
 
 html,
@@ -15,12 +18,12 @@ body {
 }
 
 body {
-  /* Painted sky behind the transparent WebGL canvas.
-     Thomas Cole, "The Oxbow" (1836) — public domain, The Met Open Access.
+  /* Painted backdrop behind the transparent WebGL canvas: the hero figures float in front of it.
+     Greek gym still life (AI-generated, see PROMPTS2.md).
      The gradient on top darkens it toward the bottom so text stays legible. */
   background:
-    linear-gradient(180deg, rgb(27 20 36 / 0.1) 0%, rgb(27 20 36 / 0.45) 55%, rgb(27 20 36 / 0.9) 100%),
-    url("/bg/oxbow-thomas-cole.jpg") center / cover no-repeat;
+    linear-gradient(180deg, rgb(27 20 36 / 0.25) 0%, rgb(27 20 36 / 0.5) 55%, rgb(27 20 36 / 0.9) 100%),
+    url("/bg/gym-still-life.png") center / cover no-repeat;
   background-attachment: fixed;
   background-color: #1b1424;
 }
@@ -277,6 +280,34 @@ body {
 }
 
 ::selection {
-  background: var(--color-hot);
-  color: white;
+  background: var(--color-lime);
+  color: var(--color-brand-ink);
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero card: a lime light that runs round the border.                 */
+/* ------------------------------------------------------------------ */
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.hero-card-border {
+  padding: 1px;
+  background: conic-gradient(from var(--spin), transparent 0deg, transparent 250deg, #b4ff00 320deg, #f4ffd6 345deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 6px rgba(180, 255, 0, 0.7));
+  animation: hero-spin 5s linear infinite;
+}
+@keyframes hero-spin {
+  to {
+    --spin: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-card-border {
+    animation: none;
+  }
 }

@@ -54,6 +54,71 @@ const TOUCH_Y = (0.5 - FIGURES.touchY) * H;
 
 const shared = { gap: GAP_KEYS[0][1] }; // current (smoothed) gap, read by both halves
 
+/* ------------------------------------------------------------------ */
+/* Touch magic: when the fingertips meet, a pulsing lime-gold core,    */
+/* light rings rippling outward and two layers of sparkles.            */
+/* ------------------------------------------------------------------ */
+function radialTexture(stops: [number, string][]) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d")!;
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col));
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const RINGS = 3;
+
+function TouchMagic() {
+  const core = useRef<THREE.Sprite>(null);
+  const halo = useRef<THREE.Sprite>(null);
+  const rings = useRef<(THREE.Mesh | null)[]>([]);
+  const coreTex = useMemo(
+    () => radialTexture([[0, "rgba(255,255,255,1)"], [0.18, "rgba(240,255,190,0.95)"], [0.45, "rgba(180,255,0,0.35)"], [1, "rgba(180,255,0,0)"]]),
+    [],
+  );
+  const haloTex = useMemo(
+    () => radialTexture([[0, "rgba(255,226,160,0.55)"], [0.5, "rgba(255,200,120,0.18)"], [1, "rgba(255,190,110,0)"]]),
+    [],
+  );
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const pulse = 1 + Math.sin(t * 3.2) * 0.12 + Math.sin(t * 7.7) * 0.04; // heartbeat-ish flicker
+    core.current?.scale.setScalar(0.55 * pulse);
+    halo.current?.scale.setScalar(2.4 + Math.sin(t * 1.3) * 0.2);
+    rings.current.forEach((m, i) => {
+      if (!m) return;
+      const p = (t * 0.45 + i / RINGS) % 1; // 0..1, staggered
+      m.scale.setScalar(0.1 + p * 1.6);
+      (m.material as THREE.MeshBasicMaterial).opacity = (1 - p) * 0.55;
+    });
+  });
+
+  return (
+    <>
+      <sprite ref={halo}>
+        <spriteMaterial map={haloTex} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+      </sprite>
+      <sprite ref={core}>
+        <spriteMaterial map={coreTex} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+      </sprite>
+      {Array.from({ length: RINGS }, (_, i) => (
+        <mesh key={i} ref={(m) => { rings.current[i] = m; }}>
+          <ringGeometry args={[0.48, 0.5, 96]} />
+          <meshBasicMaterial color="#d9ff80" transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </mesh>
+      ))}
+      <Sparkles count={90} scale={[1.6, 1.1, 0.6]} size={3.5} speed={1.1} color="#fff6d8" />
+      <Sparkles count={36} scale={[2.4, 1.6, 0.8]} size={6} speed={0.6} color="#B4FF00" />
+    </>
+  );
+}
+
 function Cutouts() {
   const base = useTexture(FIGURES.src);
 
@@ -132,7 +197,7 @@ function Cutouts() {
         </mesh>
       </group>
       <group ref={burst} position={[SPLIT_X, TOUCH_Y, 0.3]} scale={0.0001}>
-        <Sparkles count={40} scale={[0.9, 0.6, 0.4]} size={4} speed={0.8} color="#fff6d8" />
+        <TouchMagic />
       </group>
     </group>
   );

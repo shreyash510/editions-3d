@@ -5,7 +5,7 @@ import PaintingStage, { OnQuad } from "@/components/PaintingStage";
 import type { Pt } from "@/lib/quad";
 
 /* Card corners measured on public/figures/scene-6.png (TL, TR, BR, BL). */
-const CARD: Pt[] = [[397, 317], [575, 327], [570, 439], [440, 432]];
+const CARD: Pt[] = [[356, 225], [558, 207], [566, 334], [364, 352]]; // whole lime card; his hand covers the lower-left (clipped below)
 
 /* ------------------------------------------------------------------ */
 /* Foreground leaves (drawn in code). Each: x%, bottom%, size, rotate. */
@@ -67,19 +67,22 @@ export default function MembersScene() {
   return (
     <div ref={section} id="members" className="relative h-[220vh]">
       <div className="sticky top-0 h-screen overflow-hidden">
-        {/* Layer 0 — painted landscape, dusk-tinted, slowest */}
+        {/* Layer 0 — painted gym still life (dumbbells, kettlebells, bench), slowest */}
         <div ref={bg} className="depth-back absolute inset-[-3%] will-change-transform">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/bg/oxbow-thomas-cole.jpg" alt="" className="h-full w-full object-cover object-[70%_50%]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#1b2a4a]/40 via-[#1b1424]/20 to-[#1b1424]/70" />
+          <img src="/bg/gym-still-life.png" alt="" className="h-full w-full object-cover object-[50%_60%]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#1b1424]/35 via-[#1b1424]/15 to-[#1b1424]/70" />
         </div>
 
         {/* Layer 1 — the figure, rises into view */}
         <div ref={man} className="absolute inset-x-0 bottom-0 mx-auto w-[min(100%,140vh)] will-change-transform">
-          <PaintingStage src="/figures/scene-6.png" width={1672} height={941} alt="A Renaissance young man in a pink beanie holding up a pink card">
+          <PaintingStage src="/figures/scene-6.png" width={1671} height={941} alt="A Greek athlete in a laurel wreath holding up a lime membership card">
             {() => (
               <OnQuad quad={CARD} w={400} h={250} className="overflow-hidden rounded-[14px] mix-blend-screen">
-                <div className="card-sheen absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+                {/* keep the sheen off his thumb and fingers */}
+                <div className="absolute inset-0 overflow-hidden" style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 45% 100%, 0 55%)" }}>
+                  <div className="card-sheen absolute inset-y-0 -left-full w-1/2 bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+                </div>
               </OnQuad>
             )}
           </PaintingStage>
@@ -96,12 +99,12 @@ export default function MembersScene() {
 
         {/* Text */}
         <div className="absolute top-24 left-5 max-w-sm md:left-12">
-          <span className="font-serif text-5xl text-hot">✧</span>
+          <span className="font-serif text-5xl text-[#B4FF00]">✧</span>
           <h2 className="mt-1 font-serif text-6xl leading-none md:text-8xl">
             Members <em>Only</em>
           </h2>
           <p className="mt-4 text-base opacity-90">
-            Three layers moving at three speeds: the sky behind, the sitter in the middle, the leaves rushing past in
+            Three layers moving at three speeds: the gym floor behind, the sitter in the middle, the leaves rushing past in
             front. And yes, the card shines.
           </p>
         </div>

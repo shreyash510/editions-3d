@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react"; // used by TypingScreen
+import { useEffect, useState } from "react";
 import PaintingStage, { OnQuad } from "@/components/PaintingStage";
 import type { Pt } from "@/lib/quad";
 
@@ -15,85 +15,115 @@ const SCREEN: Pt[] = [[105, 322], [514, 360], [539, 609], [127, 608]];
 const PAPER: Pt[] = [[1234, 466], [1572, 432], [1457, 727], [1181, 596]];
 
 /* ------------------------------------------------------------------ */
-/* Monitor: code that types itself (loops).                            */
+/* Monitor: a live Strakly owner dashboard (numbers count up, check-ins */
+/* tick in). Drawn in an 800×520 box, then warped onto the screen.      */
 /* ------------------------------------------------------------------ */
-const CODE = `// scene.tsx — the figures reach out
-function Cutouts() {
-  const art = useTexture("/figures.png");
+const LIME = "#B4FF00";
+const KPIS = [
+  { label: "Active members", value: 248, fmt: (n: number) => String(n) },
+  { label: "Check-ins today", value: 63, fmt: (n: number) => String(n) },
+  { label: "Collected this month", value: 342500, fmt: (n: number) => "₹" + n.toLocaleString("en-IN") },
+];
+const BARS = [38, 52, 45, 61, 57, 72, 66]; // check-ins per day, Mon to Sun
+const CHECKINS = [
+  "Aarav S. · Gold plan",
+  "Meera K. · PT session",
+  "Kabir R. · Monthly",
+  "Isha P. · Yoga class",
+  "Rohan D. · Quarterly",
+  "Zoya M. · Gold plan",
+];
 
-  useFrame((state, dt) => {
-    const gap = gapFor(scroll.vh);
-    left.x  = home.left  - gap / 2;
-    right.x = home.right + gap / 2;
-    sparkle.scale = touch(gap);
-  });
-
-  return <Painting map={art} />;
-}
-`;
-
-function highlight(line: string) {
-  if (line.trim().startsWith("//")) return <span className="text-[#7f8ea3]">{line}</span>;
-  const parts = line.split(/(\bfunction\b|\bconst\b|\breturn\b|"[^"]*"|\d+|[{}()<>/=])/g);
-  return parts.map((p, i) => {
-    let cls = "text-[#e6dccb]";
-    if (/^(function|const|return)$/.test(p)) cls = "text-[#ff7ab8]";
-    else if (/^".*"$/.test(p)) cls = "text-[#ffd27a]";
-    else if (/^\d+$/.test(p)) cls = "text-[#8fd3c8]";
-    else if (/^[{}()<>/=]$/.test(p)) cls = "text-[#a99ec7]";
-    return <span key={i} className={cls}>{p}</span>;
-  });
-}
-
-function TypingScreen({ active }: { active: boolean }) {
-  const [n, setN] = useState(0);
+function DashboardScreen({ active }: { active: boolean }) {
+  const [t, setT] = useState(0); // 0..1 count-up progress
+  const [tick, setTick] = useState(0); // rotates the check-in feed
   useEffect(() => {
     if (!active) return;
-    const id = setInterval(() => {
-      setN((v) => (v >= CODE.length + 120 ? 0 : v + 1)); // pause ~3s at the end, then loop
-    }, 28);
-    return () => clearInterval(id);
+    const start = performance.now();
+    let raf = 0;
+    const loop = (now: number) => {
+      setT(Math.min(1, (now - start) / 1600));
+      if (now - start < 1600) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    const id = setInterval(() => setTick((v) => v + 1), 1800);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearInterval(id);
+    };
   }, [active]);
+  const ease = 1 - Math.pow(1 - t, 3);
+  const feed = [0, 1, 2, 3].map((k) => CHECKINS[(tick + k) % CHECKINS.length]);
 
-  const shown = CODE.slice(0, Math.min(n, CODE.length));
-  const lines = shown.split("\n");
   return (
-    <div className="h-full w-full bg-[#14161c] p-6 font-mono text-[19px] leading-[1.45]">
-      <div className="mb-3 flex gap-2">
-        {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
-          <span key={c} className="size-3 rounded-full" style={{ background: c }} />
+    <div className="flex h-full w-full flex-col gap-4 bg-[#0A0A0A] p-6 font-sans text-[#f4f4f4]">
+      <div className="flex items-center justify-between">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/strakly-logo-light.png" alt="Strakly" className="h-7 w-auto" />
+        <span className="rounded-full px-3 py-1 text-[13px] font-semibold text-black" style={{ background: LIME }}>
+          ● Live
+        </span>
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        {KPIS.map((k) => (
+          <div key={k.label} className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+            <div className="text-[13px] text-white/55">{k.label}</div>
+            <div className="mt-1 text-[30px] leading-none font-bold tabular-nums">{k.fmt(Math.round(k.value * ease))}</div>
+          </div>
         ))}
       </div>
-      {lines.map((l, i) => (
-        <div key={i} className="whitespace-pre">
-          {highlight(l)}
-          {i === lines.length - 1 && <span className="ml-px inline-block h-[1.1em] w-[9px] translate-y-[3px] animate-pulse bg-[#ffd27a]" />}
+      <div className="flex min-h-0 flex-1 gap-3">
+        <div className="flex flex-1 flex-col rounded-xl border border-white/10 bg-white/[0.04] p-3">
+          <div className="text-[13px] text-white/55">Check-ins this week</div>
+          <div className="mt-2 flex flex-1 items-end gap-2">
+            {BARS.map((b, i) => (
+              <div
+                key={i}
+                className="flex-1 rounded-t-md"
+                style={{ height: `${b * ease}%`, background: i === BARS.length - 1 ? LIME : "rgba(255,255,255,0.22)" }}
+              />
+            ))}
+          </div>
         </div>
-      ))}
+        <div className="w-[44%] rounded-xl border border-white/10 bg-white/[0.04] p-3">
+          <div className="text-[13px] text-white/55">Just checked in</div>
+          <ul className="mt-2 space-y-2 text-[15px]">
+            {feed.map((c, i) => (
+              <li key={`${c}-${tick}`} className="flex items-center gap-2" style={{ opacity: 1 - i * 0.2 }}>
+                <span className="size-2 rounded-full" style={{ background: i === 0 ? LIME : "rgba(255,255,255,0.35)" }} />
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Paper: a website wireframe sketched in pencil, stroke by stroke.    */
-/* Drawn in a 1000×800 box, then warped onto the tilted paper.         */
+/* Board: the week's class timetable, written in pencil stroke by      */
+/* stroke. Drawn in a 1000×800 box, then warped onto the tilted board. */
 /* ------------------------------------------------------------------ */
-const SKETCH: string[] = [
-  "M60 60 H940 V740 H60 Z", // page frame
-  "M60 150 H940", // nav line
-  "M100 105 q20 -25 40 0 t40 0 t40 0", // logo squiggle
-  "M720 105 H780 M810 105 H870", // nav links
-  "M120 230 q60 -30 120 0 t120 0 t120 0 t120 0", // headline
-  "M120 300 H560 M120 340 H500", // sub lines
-  "M120 400 h220 v60 h-220 Z", // button
-  "M620 210 a120 120 0 1 0 0.1 0", // hero circle
-  "M100 540 h240 v170 h-240 Z", // card 1
-  "M380 540 h240 v170 h-240 Z", // card 2
-  "M660 540 h240 v170 h-240 Z", // card 3
-  "M130 570 l180 110 M310 570 l-180 110", // image placeholder X
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const SLOTS = ["6 am", "7 pm"];
+const CLASSES = [
+  ["HIIT", "Yoga", "Spin", "HIIT", "Yoga", "Bootcamp"],
+  ["Legs", "Zumba", "Core", "Boxing", "Zumba", "Rest"],
+];
+const COL = 126.6;
+const GRID: string[] = [
+  "M60 60 H940 V740 H60 Z", // frame
+  "M60 190 H940", // under the title
+  "M60 300 H940", // under the day names
+  "M60 520 H940", // between the two slots
+  ...DAYS.map((_, i) => `M${180 + i * COL} 190 V740`), // day columns
+  "M860 95 h40 M868 80 v30 M892 80 v30", // little dumbbell doodle
 ];
 
 function SketchPaper({ active }: { active: boolean }) {
+  const textDelay = 0.3 + GRID.length * 0.25;
+  const fade = (delay: number) => ({ opacity: active ? 1 : 0, transition: `opacity 0.4s ${delay}s` });
   return (
     <svg viewBox="0 0 1000 800" className="h-full w-full">
       <defs>
@@ -103,28 +133,58 @@ function SketchPaper({ active }: { active: boolean }) {
           <feDisplacementMap in="SourceGraphic" scale="6" />
         </filter>
       </defs>
-      <g
-        filter="url(#pencil)"
-        fill="none"
-        stroke="#3b3631"
-        strokeOpacity="0.8"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {SKETCH.map((d, i) => (
+      <g filter="url(#pencil)" fill="none" stroke="#3b3631" strokeOpacity="0.8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        {GRID.map((d, i) => (
           <path
             key={i}
             d={d}
             pathLength={1}
             strokeDasharray="1"
-            style={{
-              strokeDashoffset: active ? 0 : 1,
-              transition: `stroke-dashoffset 1.1s ease-in-out ${0.4 + i * 0.45}s`,
-            }}
+            style={{ strokeDashoffset: active ? 0 : 1, transition: `stroke-dashoffset 0.9s ease-in-out ${0.3 + i * 0.25}s` }}
           />
         ))}
       </g>
+      <g fill="#3b3631" fillOpacity="0.85" fontFamily="Georgia, serif" fontStyle="italic">
+        <text x="90" y="150" fontSize="64" style={fade(textDelay)}>
+          Classes this week
+        </text>
+        {DAYS.map((d, i) => (
+          <text key={d} x={200 + i * COL} y="262" fontSize="40" style={fade(textDelay + 0.3 + i * 0.12)}>
+            {d}
+          </text>
+        ))}
+        {SLOTS.map((s, r) => (
+          <text key={s} x="74" y={r ? 640 : 420} fontSize="32" style={fade(textDelay + 1.1 + r * 0.2)}>
+            {s}
+          </text>
+        ))}
+        {CLASSES.map((row, r) =>
+          row.map((c, i) => (
+            <text
+              key={`${r}-${i}`}
+              x={192 + i * COL}
+              y={r ? 640 : 420}
+              fontSize={c.length > 6 ? 26 : 32}
+              style={fade(textDelay + 1.6 + (r * 6 + i) * 0.15)}
+            >
+              {c}
+            </text>
+          )),
+        )}
+      </g>
+      {/* one class circled in Strakly lime, like a highlighter */}
+      <ellipse
+        cx="742"
+        cy="410"
+        rx="72"
+        ry="46"
+        fill="none"
+        stroke="#9ad400"
+        strokeWidth="6"
+        pathLength={1}
+        strokeDasharray="1"
+        style={{ strokeDashoffset: active ? 0 : 1, transition: `stroke-dashoffset 0.8s ease-in-out ${textDelay + 4}s` }}
+      />
     </svg>
   );
 }
@@ -150,11 +210,11 @@ const TORN = tornPath();
 export default function StudioScene() {
   return (
     <div className="relative">
-      <PaintingStage src={IMG.src} width={IMG.w} height={IMG.h} alt="A painted artist sketching a website at her desk">
+      <PaintingStage src={IMG.src} width={IMG.w} height={IMG.h} alt="A gym owner at her desk with the Strakly dashboard on her monitor, writing the class timetable">
         {(active) => (
           <>
             <OnQuad quad={SCREEN} w={800} h={520} className="overflow-hidden">
-              <TypingScreen active={active} />
+              <DashboardScreen active={active} />
             </OnQuad>
             <OnQuad quad={PAPER} w={1000} h={800}>
               <SketchPaper active={active} />

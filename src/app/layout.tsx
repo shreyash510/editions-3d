@@ -17,8 +17,10 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "The Dreamscape Edition",
-  description: "A scroll-driven 3D experiment built with Next.js and Three.js.",
+  title: "Strakly: The Gymnasion",
+  description:
+    "Gym management software for members, attendance, payments, trainers and your shop. 2,500 years of training, now run on Strakly.",
+  metadataBase: new URL("https://strakly.com"),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -5,14 +5,34 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 
 /**
- * A da Vinci-style geometry study in real-time 3D: a dodecahedron with an
- * icosahedron inside and three orbit rings, all drawn as sepia "ink" lines.
+ * A da Vinci-style study of a dumbbell in real-time 3D: bar, plates and
+ * collars plus two orbit rings, all drawn as sepia "ink" lines.
  * Each shape is stroked twice with a tiny offset so it looks hand-drawn.
  */
 const INK = "#7a2e12";
 
 function edges(geo: THREE.BufferGeometry) {
   return new THREE.EdgesGeometry(geo, 1);
+}
+
+/** A cylinder lying along the x axis at `x`, as ink edges (few segments = visible facets). */
+function xCylinder(radius: number, length: number, x: number, segments = 14) {
+  const g = new THREE.CylinderGeometry(radius, radius, length, segments);
+  g.rotateZ(Math.PI / 2);
+  g.translate(x, 0, 0);
+  return edges(g);
+}
+
+/** Bar, two big plates and one small plate per side, and collars. */
+function dumbbellParts() {
+  const parts = [xCylinder(0.07, 2.1, 0, 10)]; // bar
+  for (const s of [-1, 1]) {
+    parts.push(xCylinder(0.46, 0.12, s * 0.5)); // inner plate
+    parts.push(xCylinder(0.46, 0.12, s * 0.64)); // second plate
+    parts.push(xCylinder(0.32, 0.1, s * 0.77)); // small plate
+    parts.push(xCylinder(0.11, 0.08, s * 0.88, 10)); // collar
+  }
+  return parts;
 }
 
 function ring(radius: number, segments = 96) {
@@ -46,9 +66,7 @@ function Study({ progress }: { progress: { current: number } }) {
 
   const geos = useMemo(
     () => ({
-      outer: edges(new THREE.DodecahedronGeometry(1.05)),
-      inner: edges(new THREE.IcosahedronGeometry(0.62)),
-      core: edges(new THREE.OctahedronGeometry(0.28)),
+      dumbbell: dumbbellParts(),
       ringA: ring(1.35),
       ringB: ring(1.2),
     }),
@@ -66,17 +84,17 @@ function Study({ progress }: { progress: { current: number } }) {
       root.current.position.y = Math.sin(t * 0.8) * 0.06;
     }
     if (inner.current) {
-      inner.current.rotation.x = -t * 0.4;
-      inner.current.rotation.z = t * 0.3;
+      inner.current.rotation.x = -t * 0.5; // the dumbbell rolls about its bar
+      inner.current.rotation.z = Math.sin(t * 0.6) * 0.25;
     }
   });
 
   return (
     <group ref={root}>
-      <Sketchy geometry={geos.outer} />
       <group ref={inner}>
-        <Sketchy geometry={geos.inner} opacity={0.7} />
-        <Sketchy geometry={geos.core} opacity={0.6} />
+        {geos.dumbbell.map((g, i) => (
+          <Sketchy key={i} geometry={g} opacity={i === 0 ? 0.6 : 0.85} />
+        ))}
       </group>
       <group rotation={[Math.PI / 2.4, 0, 0]}>
         <Sketchy geometry={geos.ringA} opacity={0.5} loop />

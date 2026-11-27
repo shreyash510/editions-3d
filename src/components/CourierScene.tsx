@@ -17,19 +17,20 @@ function ShippingLabel() {
     <div className="flex h-full w-full flex-col justify-between bg-[#f7f3ea] p-3 font-mono text-[11px] leading-tight text-[#2a2118]">
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-[13px] font-bold tracking-wide">DREAMSCAPE COURIER</div>
-          <div className="opacity-70">Priority · By Lion</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/strakly-logo-dark.png" alt="Strakly" className="h-[15px] w-auto" />
+          <div className="mt-0.5 font-bold tracking-wide">SHOP · ORDER #SK-0426</div>
         </div>
-        <div className="flex size-7 items-center justify-center rounded-full border-2 border-[#2a2118] font-serif text-sm italic">D</div>
+        <div className="flex size-7 items-center justify-center rounded-full bg-[#B4FF00] font-sans text-sm font-black text-[#0a0a0a] italic">S</div>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div>
           <div className="opacity-60">FROM</div>
-          <div>Studio, Florence</div>
+          <div>Your gym</div>
         </div>
         <div>
           <div className="opacity-60">TO</div>
-          <div>You, Anywhere</div>
+          <div>Member, at home</div>
         </div>
       </div>
       <div
@@ -105,7 +106,7 @@ export default function CourierScene() {
     <div ref={section} id="courier" className="relative h-[230vh] bg-[#0f2238]">
       <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
         <div className="w-[min(100%,177vh)]">
-          <PaintingStage src={IMG.src} width={IMG.w} height={IMG.h} alt="A lion carrying an orange parcel on a stone pedestal">
+          <PaintingStage src={IMG.src} width={IMG.w} height={IMG.h} alt="A lion carrying a Strakly Shop parcel on a marble pedestal">
             {() => (
               <>
                 <OnQuad quad={LABEL} w={260} h={164}>
@@ -133,11 +134,14 @@ export default function CourierScene() {
         </div>
 
         <div className="pointer-events-none absolute top-24 left-5 max-w-xs md:left-12">
-          <span className="font-serif text-5xl text-[#f0c14b]">⚿</span>
+          <span className="font-serif text-5xl text-lime">⚿</span>
           <h2 className="mt-1 font-serif text-6xl leading-none md:text-7xl">
-            The <em>Courier</em>
+            The <em>Shop</em>
           </h2>
-          <p className="mt-4 text-sm opacity-90">Keep scrolling — the key knows where it belongs.</p>
+          <p className="mt-4 text-sm opacity-90">
+            Strakly Shop is coming: sell supplements and gear to your members, delivered to their door. Keep
+            scrolling, the key knows where it belongs.
+          </p>
         </div>
       </div>
     </div>

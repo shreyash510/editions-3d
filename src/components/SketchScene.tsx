@@ -9,8 +9,8 @@ const SketchCanvas = dynamic(() => import("./SketchCanvas"), { ssr: false });
 /* Placement over public/figures/scene-12.png (image pixels). */
 const IMG = { w: 1672, h: 941 };
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-const STUDY = { cx: 485, cy: 200, size: 380 }; // floats just above his fingertip (~480, 385)
-const EAR = { x: 1470, y: 330 }; // just past his hair, level with the headphone cup — waves ripple out from here
+const STUDY = { cx: 465, cy: 190, size: 380 }; // floats just above his fingertip (~465, 378)
+const EAR = { x: 1385, y: 235 }; // just past his hair, level with the headphone cup — waves ripple out from here
 
 export default function SketchScene() {
   const wrap = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ export default function SketchScene() {
 
   return (
     <div ref={wrap} className="relative">
-      <PaintingStage src="/figures/scene-12.png" width={IMG.w} height={IMG.h} alt="A red-chalk study of a young man in headphones pointing upward">
+      <PaintingStage src="/figures/scene-12.png" width={IMG.w} height={IMG.h} alt="A red-chalk study of a Greek athlete in headphones pointing upward">
         {() => (
           /* Chalk sound waves from the headphones */
           <svg className="pointer-events-none absolute mix-blend-multiply" style={{ left: EAR.x, top: EAR.y - 130, width: 200, height: 260 }} viewBox="0 0 200 260">

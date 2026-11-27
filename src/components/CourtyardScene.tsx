@@ -5,8 +5,8 @@ import type { Pt } from "@/lib/quad";
 
 /* Measured on public/figures/scene-9.png (image pixels). */
 const IMG = { src: "/figures/scene-9.png", w: 1672, h: 941 };
-const LID: Pt[] = [[394, 513], [726, 514], [744, 689], [398, 688]]; // TL, TR, BR, BL (BL hidden by his hand)
-const SKY = { x: 525, y: 0, w: 710, h: 215 }; // open night sky between the arcades
+const LID: Pt[] = [[795, 516], [1047, 523], [1027, 697], [725, 699]]; // TL, TR, BR, BL (BR partly behind his hand)
+const SKY = { x: 1000, y: 0, w: 400, h: 180 }; // open night sky above the right-hand arcade
 
 /* Deterministic pseudo-random helpers (same output on server and client). */
 function seq(seed: number) {
@@ -22,40 +22,30 @@ const STARS = Array.from({ length: 60 }, () => ({
 }));
 const r2 = seq(77);
 const FIREFLIES = Array.from({ length: 16 }, () => ({
-  x: r2() < 0.5 ? 40 + r2() * 360 : 1250 + r2() * 380, // among the orange trees on both sides
-  y: 260 + r2() * 420,
+  x: r2() < 0.6 ? 40 + r2() * 420 : 1470 + r2() * 180, // lemon trees and dumbbell rack (left), far arcade (right)
+  y: 230 + r2() * 300,
   d: (r2() * 6).toFixed(2),
   t: (5 + r2() * 5).toFixed(2),
 }));
 
-/** Embossed monogram on the laptop lid, softly glowing. */
+/** Strakly wordmark on the laptop lid, softly glowing lime. */
 function LidLogo() {
   return (
     <div className="relative flex h-full w-full items-center justify-center">
-      <div className="lid-glow absolute size-[150px] rounded-full bg-[radial-gradient(circle,rgba(255,235,200,0.55),transparent_70%)]" />
-      <svg viewBox="0 0 100 100" className="relative size-[86px]">
-        <defs>
-          <linearGradient id="emboss" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
-            <stop offset="1" stopColor="#d8d4cc" stopOpacity="0.7" />
-          </linearGradient>
-        </defs>
-        <circle cx="50" cy="50" r="44" fill="none" stroke="url(#emboss)" strokeWidth="3" />
-        <text x="50" y="66" textAnchor="middle" fontFamily="var(--font-instrument-serif), serif" fontStyle="italic" fontSize="52" fill="url(#emboss)">
-          D
-        </text>
-      </svg>
+      <div className="lid-glow absolute h-[150px] w-[300px] rounded-full bg-[radial-gradient(closest-side,rgba(200,255,90,0.5),transparent)]" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/strakly-logo-light.png" alt="" className="relative w-[220px] opacity-90 drop-shadow-[0_0_10px_rgba(180,255,0,0.6)]" />
     </div>
   );
 }
 
 export default function CourtyardScene() {
   return (
-    <PaintingStage src={IMG.src} width={IMG.w} height={IMG.h} alt="Two Renaissance figures talking on a marble bench, one holding a laptop">
+    <PaintingStage src={IMG.src} width={IMG.w} height={IMG.h} alt="A personal trainer with a laptop talking to his client on a marble bench at night">
       {() => (
         <>
           {/* Stars + shooting star, only inside the open sky */}
-          <div className="absolute overflow-hidden mix-blend-screen" style={{ left: SKY.x, top: SKY.y, width: SKY.w, height: SKY.h }}>
+          <div className="absolute overflow-hidden mix-blend-screen" style={{ left: SKY.x, top: SKY.y, width: SKY.w, height: SKY.h, clipPath: "polygon(0 30%, 0 0, 100% 0, 100% 100%, 22% 100%)" /* roofline cuts the bottom-left */ }}>
             {STARS.map((st, i) => (
               <span
                 key={i}
@@ -63,10 +53,10 @@ export default function CourtyardScene() {
                 style={{ left: st.x, top: st.y, width: st.s, height: st.s, animationDelay: `-${st.d}s` }}
               />
             ))}
-            <span className="shooting-star absolute top-6 left-[60%] h-[2px] w-[140px] rounded-full bg-gradient-to-l from-white to-transparent" />
+            <span className="shooting-star absolute top-6 left-[45%] h-[2px] w-[120px] rounded-full bg-gradient-to-l from-white to-transparent" />
           </div>
 
-          {/* Fireflies among the orange trees */}
+          {/* Fireflies by the lemon trees and the far arcade */}
           {FIREFLIES.map((f, i) => (
             <span
               key={i}

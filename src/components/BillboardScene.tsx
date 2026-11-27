@@ -6,23 +6,40 @@ import type { Pt } from "@/lib/quad";
 
 /* Corner points measured on public/figures/scene-5.png (TL, TR, BR, BL). */
 const IMG = { src: "/figures/scene-5.png", w: 1672, h: 941 };
-const BOARD: Pt[] = [[1148, 331], [1527, 258], [1530, 480], [1150, 508]];
+const BOARD: Pt[] = [[1048, 180], [1565, 51], [1570, 411], [1048, 449]];
 const W = 1000;
-const H = 540;
+const H = 600; // matches the painted panel (about 5:3)
 
 /* ------------------------------------------------------------------ */
-/* Ad slides — edit freely. Each fills the whole billboard.            */
+/* Ad slides: Strakly campaign. Each fills the whole billboard.        */
 /* ------------------------------------------------------------------ */
 function SlideBrand() {
   return (
-    <div className="relative h-full w-full overflow-hidden bg-hot">
+    <div className="relative h-full w-full overflow-hidden bg-[#0a0a0a]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/figures/figures.png" alt="" className="absolute -bottom-6 left-1/2 w-[105%] max-w-none -translate-x-1/2" />
-      <div className="absolute top-8 left-10 font-serif text-[120px] leading-[0.85] text-cream italic drop-shadow">
-        Dreamscape
+      <img src="/figures/figures.png" alt="" className="absolute -bottom-10 left-1/2 w-[110%] max-w-none -translate-x-1/2 opacity-90" />
+      <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0a0a0a] to-transparent" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/strakly-logo-light.png" alt="Strakly" className="absolute top-10 left-10 h-[86px] w-auto" />
+      <div className="absolute top-14 right-10 rounded-full bg-[#B4FF00] px-5 py-2 text-2xl font-bold text-[#0a0a0a]">
+        strakly.com
       </div>
-      <div className="absolute top-10 right-10 rounded-full bg-cream px-5 py-2 text-2xl font-semibold text-ink">
-        Edition &rsquo;26
+    </div>
+  );
+}
+
+function SlideTrial() {
+  return (
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#B4FF00] p-12 text-[#0a0a0a]">
+      <div className="font-serif text-[150px] leading-[0.85]">
+        3 months
+        <br />
+        <em>free.</em>
+      </div>
+      <div className="flex items-end justify-between">
+        <div className="text-3xl font-semibold">Members · Check-ins · Payments</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/strakly-logo-dark.png" alt="Strakly" className="h-12 w-auto" />
       </div>
     </div>
   );
@@ -32,26 +49,26 @@ function SlideNight() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0a1429]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/figures/scene-2.png" alt="" className="absolute right-[-8%] bottom-0 h-[115%] max-w-none" />
-      <div className="absolute top-12 left-10 font-serif text-[110px] leading-[0.9] text-[#ffd27a]">
-        After
+      <img src="/figures/scene-2.png" alt="" className="absolute right-[-12%] bottom-0 h-[105%] max-w-none" />
+      <div className="absolute top-12 left-10 font-serif text-[110px] leading-[0.9] text-[#B4FF00]">
+        Open
         <br />
-        <em>Hours</em>
+        <em>24/7</em>
       </div>
-      <div className="absolute bottom-10 left-10 text-2xl text-cream/80">Now showing ✦</div>
+      <div className="absolute bottom-10 left-10 text-2xl text-cream/85">QR check-in, no front desk needed ✦</div>
     </div>
   );
 }
 
 function SlideScroll() {
-  const text = "SCROLL ON · DREAMSCAPE · EDITION '26 · ";
+  const text = "MEMBERS · CHECK-INS · PAYMENTS · TRAINERS · BRANCHES · STRAKLY.COM · ";
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-cream text-ink">
-      <div className="px-10 pt-10 font-serif text-[150px] leading-[0.85]">
-        Scroll <em className="text-hot">on</em>
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-cream text-[#0a0a0a]">
+      <div className="px-10 pt-10 font-serif text-[140px] leading-[0.85]">
+        Train <em className="text-[#5f8a00]">smarter</em>
         <span className="ml-4 inline-block animate-bounce">↓</span>
       </div>
-      <div className="overflow-hidden bg-ink py-4 text-3xl font-semibold tracking-widest text-cream">
+      <div className="overflow-hidden bg-[#0a0a0a] py-4 text-3xl font-semibold tracking-widest text-[#B4FF00]">
         <div className="marquee flex w-max whitespace-nowrap">
           <span>{text.repeat(4)}</span>
           <span>{text.repeat(4)}</span>
@@ -61,7 +78,7 @@ function SlideScroll() {
   );
 }
 
-const SLIDES = [SlideBrand, SlideNight, SlideScroll];
+const SLIDES = [SlideBrand, SlideTrial, SlideNight, SlideScroll];
 
 function Billboard({ active }: { active: boolean }) {
   const [i, setI] = useState(0);
@@ -94,7 +111,7 @@ function Billboard({ active }: { active: boolean }) {
 
 export default function BillboardScene() {
   return (
-    <PaintingStage src={IMG.src} width={IMG.w} height={IMG.h} alt="A classical lakeside landscape with a modern billboard">
+    <PaintingStage src={IMG.src} width={IMG.w} height={IMG.h} alt="Two Greek runners passing a Strakly billboard above an Aegean bay">
       {(active) => (
         <OnQuad quad={BOARD} w={W} h={H} className="overflow-hidden">
           <Billboard active={active} />

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import PaintingStage from "@/components/PaintingStage";
 
 /* Phone camera lens on public/figures/scene-8.png (image pixels). */
-const LENS = { x: 450, y: 132 };
+const LENS = { x: 402, y: 123 }; // beside the two camera lenses on the lime phone
 
 /* Deterministic star field (as one big box-shadow) so server and client match. */
 function makeStars(count: number, seed: number) {
@@ -89,7 +89,7 @@ export default function RiderScene() {
         {/* Rider (bobs like a slow walk) with camera flash from the phone */}
         <div ref={rider} className="depth-1 absolute inset-x-0 bottom-0 mx-auto w-[min(100%,150vh)] will-change-transform">
           <div className="ride-bob">
-            <PaintingStage src="/figures/scene-8.png" width={1672} height={941} alt="A Renaissance rider in a blue cap taking a photo on a white horse">
+            <PaintingStage src="/figures/scene-8.png" width={1672} height={941} alt="A Greek athlete in a lime headband taking a photo from a white horse">
               {() => (
                 <div
                   className="flash pointer-events-none absolute rounded-full"
@@ -112,7 +112,7 @@ export default function RiderScene() {
 
         {/* Text */}
         <div className="absolute top-24 right-5 max-w-sm text-right md:right-12">
-          <span className="font-serif text-5xl text-[#5b8cff]">⚑</span>
+          <span className="font-serif text-5xl text-[#B4FF00]">⚑</span>
           <h2 className="mt-1 font-serif text-6xl leading-none md:text-8xl">
             The <em>Rider</em>
           </h2>
