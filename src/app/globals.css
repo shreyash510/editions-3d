@@ -1,26 +1,282 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
+  --color-ink: #1b1424;
+  --color-cream: #fbf3e8;
+  --color-hot: #ff2d95;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  color: var(--color-cream);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Painted sky behind the transparent WebGL canvas.
+     Thomas Cole, "The Oxbow" (1836) — public domain, The Met Open Access.
+     The gradient on top darkens it toward the bottom so text stays legible. */
+  background:
+    linear-gradient(180deg, rgb(27 20 36 / 0.1) 0%, rgb(27 20 36 / 0.45) 55%, rgb(27 20 36 / 0.9) 100%),
+    url("/bg/oxbow-thomas-cole.jpg") center / cover no-repeat;
+  background-attachment: fixed;
+  background-color: #1b1424;
+}
+
+/* ------------------------------------------------------------------ */
+/* Mouse 3D parallax. --mx / --my (-1..1) are set by MouseParallax.tsx */
+/* ------------------------------------------------------------------ */
+:root {
+  --mx: 0;
+  --my: 0;
+}
+/* Paintings lean toward the cursor (scaled up a touch so edges never show) */
+.tilt-stage {
+  transform: rotateY(calc(var(--mx) * 3deg)) rotateX(calc(var(--my) * -2.2deg)) scale(1.06);
+  transform-origin: center;
+  will-change: transform;
+}
+/* Depth layers: higher = closer to you = moves more. Uses the `translate`
+   property so it stacks with any transform animations on the same element. */
+.depth-back {
+  translate: calc(var(--mx) * 14px) calc(var(--my) * 10px);
+}
+.depth-1 {
+  translate: calc(var(--mx) * -12px) calc(var(--my) * -9px);
+}
+.depth-2 {
+  translate: calc(var(--mx) * -26px) calc(var(--my) * -18px);
+}
+.depth-3 {
+  translate: calc(var(--mx) * -46px) calc(var(--my) * -32px);
+}
+
+/* Endless horizontal ticker (content is duplicated twice, so -50% loops seamlessly) */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 14s linear infinite;
+}
+
+/* Glossy light sweeping across the pink card every few seconds */
+@keyframes card-sheen {
+  0%,
+  55% {
+    transform: translateX(0) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(500%) skewX(-20deg);
+  }
+}
+.card-sheen {
+  animation: card-sheen 3.5s ease-in-out infinite;
+}
+
+/* Twinkling star layers */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.twinkle {
+  animation: twinkle 3.4s ease-in-out infinite;
+}
+
+/* Slow walking bob for the rider */
+@keyframes ride-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-0.8%) rotate(-0.4deg);
+  }
+}
+.ride-bob {
+  animation: ride-bob 1.6s ease-in-out infinite;
+  transform-origin: 60% 100%;
+}
+
+/* Camera flash: quick pop every 4.5s */
+@keyframes flash {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+.flash {
+  animation: flash 4.5s ease-out infinite;
+  mix-blend-mode: screen;
+}
+@keyframes flash-wash {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+  }
+  88% {
+    opacity: 0.18;
+  }
+}
+.flash-wash {
+  animation: flash-wash 4.5s ease-out infinite;
+}
+
+/* Courtyard: shooting star, fireflies, glowing lid logo */
+@keyframes shooting-star {
+  0%,
+  80% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-20deg);
+  }
+  82% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate(-320px, 120px) rotate(-20deg);
+  }
+}
+.shooting-star {
+  animation: shooting-star 7s ease-in infinite;
+}
+@keyframes firefly {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.2;
+  }
+  25% {
+    transform: translate(18px, -24px);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-10px, -40px);
+    opacity: 0.5;
+  }
+  75% {
+    transform: translate(-22px, -12px);
+    opacity: 1;
+  }
+}
+.firefly {
+  animation: firefly 7s ease-in-out infinite;
+}
+@keyframes lid-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+.lid-glow {
+  animation: lid-glow 3s ease-in-out infinite;
+}
+
+/* Falling gold: each coin falls with a sideways drift and flips */
+@keyframes coin-fall {
+  from {
+    transform: translate(0, -120px);
+  }
+  to {
+    transform: translate(var(--dx, 0px), 1060px);
+  }
+}
+.coin-fall {
+  animation: coin-fall 5s linear infinite;
+}
+@keyframes coin-flip {
+  from {
+    transform: rotateY(0deg) rotateZ(-10deg);
+  }
+  to {
+    transform: rotateY(360deg) rotateZ(10deg);
+  }
+}
+.coin-flip {
+  animation: coin-flip 1s linear infinite;
+}
+
+/* The courier's key bobs gently while it floats */
+@keyframes key-hover {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.key-hover {
+  animation: key-hover 2.6s ease-in-out infinite;
+}
+
+/* Chalk sound waves rippling out from the headphones */
+@keyframes sound-wave {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scale(0.7);
+  }
+  20% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(110px) scale(1.25);
+  }
+}
+.sound-wave {
+  animation: sound-wave 2.1s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-wave,
+  .key-hover,
+  .coin-fall,
+  .coin-flip,
+  .shooting-star,
+  .firefly,
+  .lid-glow,
+  .flash,
+  .flash-wash,
+  .ride-bob,
+  .twinkle,
+  .marquee,
+  .card-sheen {
+    animation: none;
+  }
+}
+
+::selection {
+  background: var(--color-hot);
+  color: white;
 }
